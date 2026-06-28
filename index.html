@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A feature-rich, beautiful web-based Chess game. Play against a friend or challenge the Minimax AI with customizable themes, timers, and clean move history logging.">
+  <title>Apex Chess | Master the Board</title>
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="woodland">
+
+  <!-- Main Game Header -->
+  <header>
+    <h1>
+      <span class="logo-icon">♞</span> Apex Chess
+    </h1>
+    <div class="theme-picker-container">
+      <select id="theme-select" class="custom-select" style="padding: 0.5rem 1rem; width: auto; font-size: 0.85rem;" aria-label="Choose board theme">
+        <option value="woodland">Woodland Theme</option>
+        <option value="midnight">Midnight Theme</option>
+        <option value="ocean">Ocean Theme</option>
+        <option value="emerald">Emerald Theme</option>
+      </select>
+    </div>
+  </header>
+
+  <!-- Central Dashboard Workspace -->
+  <main class="main-container">
+
+    <!-- Left Controls Panel: Game Configuration -->
+    <section class="side-panel">
+      <h2 class="panel-header">Game Settings</h2>
+
+      <!-- Mode Selector -->
+      <div class="config-group">
+        <label for="game-mode">Opponent</label>
+        <select id="game-mode" class="custom-select">
+          <option value="pvp">Local Pass & Play</option>
+          <option value="pve" selected>Computer (AI)</option>
+        </select>
+      </div>
+
+      <!-- AI Configuration Options -->
+      <div id="ai-config-section">
+        <div class="config-group">
+          <label for="player-color">Play As</label>
+          <select id="player-color" class="custom-select">
+            <option value="w" selected>White (First Move)</option>
+            <option value="b">Black</option>
+            <option value="random">Random Color</option>
+          </select>
+        </div>
+        <div class="config-group">
+          <label for="ai-difficulty">Engine Strength</label>
+          <select id="ai-difficulty" class="custom-select">
+            <option value="easy">Casual (Easy)</option>
+            <option value="medium" selected>Challenger (Medium)</option>
+            <option value="hard">Grandmaster (Hard)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Time Controls -->
+      <div class="config-group">
+        <label for="time-limit">Time Control</label>
+        <select id="time-limit" class="custom-select">
+          <option value="0">Untimed</option>
+          <option value="1">1 Minute (Bullet)</option>
+          <option value="3">3 Minutes (Blitz)</option>
+          <option value="5">5 Minutes (Blitz)</option>
+          <option value="10" selected>10 Minutes (Rapid)</option>
+          <option value="15">15 Minutes (Rapid)</option>
+          <option value="30">30 Minutes (Classical)</option>
+        </select>
+      </div>
+
+      <!-- Action Button -->
+      <button id="btn-new-game" class="custom-btn btn-primary" style="margin-top: 1.5rem;">
+        New Match
+      </button>
+    </section>
+
+    <!-- Center Section: Active Chess Board Arena -->
+    <section class="board-wrapper">
+
+      <!-- Black Player Info Panel -->
+      <div class="player-header">
+        <div class="player-info">
+          <div class="player-avatar">♟</div>
+          <div>
+            <div class="player-name">Black Opponent</div>
+            <div id="captured-b" class="captured-pieces"></div>
+          </div>
+        </div>
+        <div id="timer-b" class="player-timer">10:00</div>
+      </div>
+
+      <!-- Chessboard Container -->
+      <div class="chessboard-container">
+        <div id="chessboard" class="chessboard"></div>
+
+        <!-- Pawn Promotion Overlay Dialog -->
+        <div id="promotion-modal" class="modal-overlay">
+          <div class="modal-content" style="max-width: 320px; padding: 1.5rem;">
+            <h2>Pawn Promotion</h2>
+            <p>Choose which piece to promote your pawn into:</p>
+            <div class="promotion-options">
+              <button class="promotion-btn" data-piece="q" title="Promote to Queen">♕</button>
+              <button class="promotion-btn" data-piece="r" title="Promote to Rook">♖</button>
+              <button class="promotion-btn" data-piece="b" title="Promote to Bishop">♗</button>
+              <button class="promotion-btn" data-piece="n" title="Promote to Knight">♘</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- White Player Info Panel -->
+      <div class="player-header" style="margin-top: 0.5rem; margin-bottom: 0;">
+        <div class="player-info">
+          <div class="player-avatar" style="background: rgba(255,255,255,0.25);">♙</div>
+          <div>
+            <div class="player-name">White Player</div>
+            <div id="captured-w" class="captured-pieces"></div>
+          </div>
+        </div>
+        <div id="timer-w" class="player-timer">10:00</div>
+      </div>
+
+      <!-- Game Over Summary Overlay -->
+      <div id="game-over-modal" class="modal-overlay">
+        <div class="modal-content">
+          <h2>Game Over</h2>
+          <p id="game-over-text">Checkmate! White wins.</p>
+          <button id="btn-modal-restart" class="custom-btn btn-primary" style="display: inline-flex; width: auto; padding: 0.8rem 2rem;">
+            Play Again
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Controls Panel: Moves Logger & Navigation Buttons -->
+    <section class="game-info-panel">
+      <h2 class="panel-header">Move Log</h2>
+
+      <!-- Scrollable History List -->
+      <div id="history-wrapper" class="move-history-container">
+        <div id="move-list" class="move-list">
+          <!-- Populated dynamically via ui.js -->
+        </div>
+      </div>
+
+      <!-- Turn actions grid -->
+      <div class="controls-grid">
+        <button id="btn-undo" class="custom-btn btn-secondary" title="Undo Move">
+          Undo
+        </button>
+        <button id="btn-redo" class="custom-btn btn-secondary" title="Redo Move">
+          Redo
+        </button>
+        <button id="btn-flip-board" class="custom-btn btn-secondary" title="Flip Board Perspective">
+          Flip
+        </button>
+        <button id="btn-resign" class="custom-btn btn-secondary" style="color: #ef4444;" title="Resign Match">
+          Resign
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer Information -->
+  <footer>
+    &copy; 2026 Apex Chess Engine. Beautiful design, pure Javascript, responsive logic.
+  </footer>
+
+  <!-- Scripts -->
+  <script src="chess.js"></script>
+  <script src="ai.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
