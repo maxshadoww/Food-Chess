@@ -623,6 +623,8 @@ footer {
     padding: 1rem;
   }
   .chessboard-container {
+    width: 90vw;
+    max-width: none;
     border-width: 4px;
   }
   .player-header {
